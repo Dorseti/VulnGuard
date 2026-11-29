@@ -1,0 +1,252 @@
+@baseUrl = http://localhost:3000/api
+@token = <paste-JWT-here>
+@assetId = 1
+@scanId = 1
+@cveId = CVE-2021-44228
+@vulnerabilityId = 1
+@taskId = 1
+@reportId = 1
+
+### Health (public)
+GET {{baseUrl}}/health
+
+### Register a viewer (public)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{"email":"reader@example.org","password":"StrongPass123!","fullName":"New Reader"}
+
+### Login (copy data.token into @token)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{"email":"admin@vulnguard.local","password":"Admin123!"}
+
+### Current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Users list
+GET {{baseUrl}}/users?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Get a user
+GET {{baseUrl}}/users/2
+Authorization: Bearer {{token}}
+
+### Update a user role
+PATCH {{baseUrl}}/users/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"role":"ANALYST"}
+
+### Delete a user (ADMIN)
+DELETE {{baseUrl}}/users/3
+Authorization: Bearer {{token}}
+
+### List assets
+GET {{baseUrl}}/assets?type=SERVER&environment=PRODUCTION&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Create an asset
+POST {{baseUrl}}/assets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"demo-server","type":"SERVER","ipAddress":"10.20.9.10","environment":"STAGING","criticality":4}
+
+### Get an asset with owner, findings and severity counts
+GET {{baseUrl}}/assets/{{assetId}}
+Authorization: Bearer {{token}}
+
+### Patch an asset
+PATCH {{baseUrl}}/assets/{{assetId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"criticality":5}
+
+### List vulnerabilities for an asset
+GET {{baseUrl}}/assets/{{assetId}}/vulnerabilities?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Delete an asset (ADMIN)
+DELETE {{baseUrl}}/assets/{{assetId}}
+Authorization: Bearer {{token}}
+
+### List scans
+GET {{baseUrl}}/scans?status=COMPLETED&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Create a scan
+POST {{baseUrl}}/scans
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Weekly network scan","type":"NETWORK"}
+
+### Get a scan and its related findings
+GET {{baseUrl}}/scans/{{scanId}}
+Authorization: Bearer {{token}}
+
+### Start a pending scan
+POST {{baseUrl}}/scans/{{scanId}}/start
+Authorization: Bearer {{token}}
+
+### Ingest results (send a bare JSON array)
+POST {{baseUrl}}/scans/{{scanId}}/results
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+[{"assetId":{{assetId}},"cveId":"{{cveId}}"}]
+
+### Complete a running scan
+POST {{baseUrl}}/scans/{{scanId}}/complete
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"outcome":"COMPLETED"}
+
+### Patch a pending scan
+PATCH {{baseUrl}}/scans/{{scanId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"name":"Renamed scan"}
+
+### Delete a scan (ADMIN)
+DELETE {{baseUrl}}/scans/{{scanId}}
+Authorization: Bearer {{token}}
+
+### List CVEs
+GET {{baseUrl}}/cves?severity=CRITICAL&exploitAvailable=true&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Create a CVE
+POST {{baseUrl}}/cves
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"cveId":"CVE-2025-12345","title":"Example vulnerability","description":"Example CVE description","cvssScore":8.1,"publishedAt":"2025-01-01T00:00:00.000Z"}
+
+### Get a CVE by its CVE identifier
+GET {{baseUrl}}/cves/{{cveId}}
+Authorization: Bearer {{token}}
+
+### List affected assets
+GET {{baseUrl}}/cves/{{cveId}}/affected-assets?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Patch a CVE (recalculates connected risks when needed)
+PATCH {{baseUrl}}/cves/{{cveId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"cvssScore":9.1}
+
+### Delete a CVE without findings (ADMIN)
+DELETE {{baseUrl}}/cves/CVE-2025-12345
+Authorization: Bearer {{token}}
+
+### List vulnerabilities
+GET {{baseUrl}}/vulnerabilities?status=OPEN&riskLevel=CRITICAL&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Create a manual finding
+POST {{baseUrl}}/vulnerabilities
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"assetId":{{assetId}},"cveId":"{{cveId}}"}
+
+### Get a finding and remediation tasks
+GET {{baseUrl}}/vulnerabilities/{{vulnerabilityId}}
+Authorization: Bearer {{token}}
+
+### Change a finding status
+PATCH {{baseUrl}}/vulnerabilities/{{vulnerabilityId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"ACCEPTED_RISK"}
+
+### Recalculate every risk (ADMIN)
+POST {{baseUrl}}/vulnerabilities/recalculate-risk
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### Delete a finding (ADMIN)
+DELETE {{baseUrl}}/vulnerabilities/{{vulnerabilityId}}
+Authorization: Bearer {{token}}
+
+### List remediation tasks
+GET {{baseUrl}}/remediation-tasks?status=TODO&priority=HIGH&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### List my remediation tasks
+GET {{baseUrl}}/remediation-tasks/my
+Authorization: Bearer {{token}}
+
+### Create a remediation task
+POST {{baseUrl}}/remediation-tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"vulnerabilityId":{{vulnerabilityId}},"assigneeId":2,"priority":"HIGH","comment":"Apply the vendor patch"}
+
+### Get a remediation task
+GET {{baseUrl}}/remediation-tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### Complete a remediation task (marks its finding FIXED)
+PATCH {{baseUrl}}/remediation-tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"status":"DONE"}
+
+### Delete a remediation task (ADMIN)
+DELETE {{baseUrl}}/remediation-tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### Create a summary report snapshot
+POST {{baseUrl}}/reports
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"title":"Weekly security summary","type":"SUMMARY","parameters":{}}
+
+### List reports
+GET {{baseUrl}}/reports?type=SUMMARY&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Get a report snapshot
+GET {{baseUrl}}/reports/{{reportId}}
+Authorization: Bearer {{token}}
+
+### Delete a report (ADMIN)
+DELETE {{baseUrl}}/reports/{{reportId}}
+Authorization: Bearer {{token}}
+
+### Dashboard summary
+GET {{baseUrl}}/dashboard/summary
+Authorization: Bearer {{token}}
+
+### Most vulnerable assets
+GET {{baseUrl}}/dashboard/most-vulnerable-assets?limit=10
+Authorization: Bearer {{token}}
+
+### Dashboard by asset type
+GET {{baseUrl}}/dashboard/by-asset-type
+Authorization: Bearer {{token}}
+
+### Dashboard by severity
+GET {{baseUrl}}/dashboard/by-severity
+Authorization: Bearer {{token}}
+
+### Most common CVEs
+GET {{baseUrl}}/dashboard/top-cves?limit=10
+Authorization: Bearer {{token}}
