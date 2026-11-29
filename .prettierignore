@@ -1,0 +1,8 @@
+node_modules
+.git
+coverage
+package-lock.json
+prisma/migrations
+*.mmd
+*.http
+*.png

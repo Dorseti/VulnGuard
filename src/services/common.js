@@ -1,4 +1,8 @@
-import { parsePagination, parseSort, paginationMeta } from '../utils/pagination.js';
+import {
+  parsePagination,
+  parseSort,
+  paginationMeta,
+} from '../utils/pagination.js';
 
 export function publicUser(user) {
   if (!user) return user;
@@ -7,11 +11,26 @@ export function publicUser(user) {
   return safe;
 }
 
-export async function pagedList({ model, query, where = {}, include, select, sortFields, defaultSort = 'createdAt' }) {
+export async function pagedList({
+  model,
+  query,
+  where = {},
+  include,
+  select,
+  sortFields,
+  defaultSort = 'createdAt',
+}) {
   const { page, limit, skip, take } = parsePagination(query);
   const orderBy = parseSort(query, sortFields, defaultSort);
   const [data, total] = await Promise.all([
-    model.findMany({ where, skip, take, orderBy, ...(include ? { include } : {}), ...(select ? { select } : {}) }),
+    model.findMany({
+      where,
+      skip,
+      take,
+      orderBy,
+      ...(include ? { include } : {}),
+      ...(select ? { select } : {}),
+    }),
     model.count({ where }),
   ]);
   return { data, meta: paginationMeta(page, limit, total) };

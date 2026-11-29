@@ -12,7 +12,14 @@ export function validate(schemas) {
           message: issue.message,
           code: issue.code,
         }));
-        return next(new AppError(400, 'VALIDATION_ERROR', 'Request validation failed', details));
+        return next(
+          new AppError(
+            400,
+            'VALIDATION_ERROR',
+            'Request validation failed',
+            details,
+          ),
+        );
       }
       req.validated[key] = result.data;
     }

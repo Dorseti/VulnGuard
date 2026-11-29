@@ -16,12 +16,16 @@ export function calculateRisk({ cvssScore, criticality, exploitAvailable }) {
     throw new RangeError('CVSS score must be a number from 0 to 10');
   }
   const assetWeight = ASSET_WEIGHTS[criticality];
-  if (!assetWeight) throw new RangeError('Criticality must be an integer from 1 to 5');
+  if (!assetWeight)
+    throw new RangeError('Criticality must be an integer from 1 to 5');
   if (typeof exploitAvailable !== 'boolean') {
     throw new TypeError('exploitAvailable must be a boolean');
   }
 
-  const riskScore = Math.min(100, Math.round(score * 10 * assetWeight * (exploitAvailable ? 1.2 : 1)));
+  const riskScore = Math.min(
+    100,
+    Math.round(score * 10 * assetWeight * (exploitAvailable ? 1.2 : 1)),
+  );
   return { riskScore, riskLevel: riskLevelFromScore(riskScore) };
 }
 

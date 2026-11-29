@@ -5,7 +5,7 @@
   "description": "Vulnerability management REST API built with Express, Prisma and PostgreSQL",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
     "dev": "node --watch src/server.js",
@@ -20,11 +20,9 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force"
   },
-  "prisma": {
-    "seed": "node prisma/seed.js"
-  },
   "dependencies": {
-    "@prisma/client": "6.19.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
@@ -33,6 +31,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.1",
+    "pg": "^8.16.3",
     "zod": "^4.1.12"
   },
   "devDependencies": {
@@ -41,7 +40,10 @@
     "eslint-config-prettier": "^10.1.8",
     "jest": "^30.2.0",
     "prettier": "^3.6.2",
-    "prisma": "6.19.0",
+    "prisma": "7.10.1",
     "supertest": "^7.1.4"
+  },
+  "overrides": {
+    "effect": "^3.22.5"
   }
 }
