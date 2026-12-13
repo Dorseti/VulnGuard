@@ -1,8 +1,24 @@
+# Dependencies
 node_modules/
+
+# Environment variables and secrets
 .env
-.env.test
+.env.*
+!.env.example
+!.env.test.example
+
+# Tests
 coverage/
+
+# Build
 dist/
-.DS_Store
-npm-debug.log*
+
+# Logs
 *.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+# Private coursework notes
+docs/coursework-brief-for-claude.md

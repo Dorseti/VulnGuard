@@ -27,7 +27,7 @@ jobs:
       DATABASE_URL: postgresql://vulnguard:vulnguard@localhost:5432/vulnguard_test?schema=public
       JWT_SECRET: test-secret-with-at-least-32-characters
       JWT_EXPIRES_IN: 1h
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: http://localhost:3002
       RATE_LIMIT_MAX: 10000
       LOGIN_RATE_LIMIT_MAX: 1000
     steps:
